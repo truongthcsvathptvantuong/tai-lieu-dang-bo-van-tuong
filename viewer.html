@@ -3,34 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#781827">
 <title>Đọc tài liệu - Đảng bộ Trường THCS và THPT Vạn Tường</title>
 <style>
-:root{color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f4f6;color:#222}
-header{position:sticky;top:0;z-index:5;background:#7b1524;color:#fff;padding:12px 14px;box-shadow:0 2px 8px #0002}
-h1{font-size:17px;margin:0 0 9px}
-.toolbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-button{border:0;border-radius:6px;padding:9px 12px;background:#f4d36b;color:#351018;font-weight:700}
-button:disabled{opacity:.45}
-#status{font-size:13px;text-align:center;margin:9px 0 0}
-main{padding:14px 8px 28px;display:flex;justify-content:center}
-#pages{width:100%;max-width:900px}
-canvas{display:block;width:100%;height:auto;margin:0 auto 14px;background:#fff;box-shadow:0 2px 8px #0002}
-#error{max-width:700px;margin:24px auto;padding:16px;background:#fff;border-radius:8px;line-height:1.5}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#ececec;color:#222}
+header{position:sticky;top:0;z-index:5;background:#781827;color:#fff;padding:7px 10px;box-shadow:0 2px 7px #0002}
+h1{font-size:14px;line-height:1.25;margin:0 0 6px;text-align:center;font-weight:600}
+.toolbar{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{border:0;border-radius:5px;padding:7px 11px;background:#f0d477;color:#351018;font-weight:700;font-size:13px}
+button:disabled{opacity:.4}
+#pageInfo{font-size:12px;min-width:76px;text-align:center}
+#status{font-size:11px;text-align:center;margin:5px 0 0;color:#f8e9e9}
+main{padding:7px 4px 20px;display:flex;justify-content:center}
+#pages{width:100%;max-width:1100px}
+canvas{display:block;width:100%;height:auto;margin:0 auto 8px;background:#fff;box-shadow:0 1px 5px #0002}
+#error{max-width:700px;margin:20px auto;padding:15px;background:#fff;border-radius:8px;line-height:1.5}
 .hidden{display:none}
+@media(max-width:600px){
+  header{padding:5px 6px}
+  h1{display:none}
+  #status{font-size:10px;margin-top:4px}
+  .toolbar{gap:5px}
+  button{padding:7px 10px;font-size:12px}
+  main{padding:2px 0 12px}
+  #pages{max-width:none}
+  canvas{box-shadow:none;margin-bottom:3px}
+}
 </style>
 </head>
 <body>
 <header>
   <h1>ĐẢNG BỘ TRƯỜNG THCS VÀ THPT VẠN TƯỜNG</h1>
   <div class="toolbar">
-    <button id="prev">Trang trước</button>
+    <button id="prev">◀ Trang trước</button>
     <span id="pageInfo">Trang 0 / 0</span>
-    <button id="next">Trang sau</button>
-    <button id="zoomOut">−</button>
-    <span id="zoomInfo">100%</span>
-    <button id="zoomIn">+</button>
+    <button id="next">Trang sau ▶</button>
   </div>
   <div id="status">Đang tải tài liệu...</div>
 </header>
@@ -39,60 +47,44 @@ canvas{display:block;width:100%;height:auto;margin:0 auto 14px;background:#fff;b
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (async function(){
-  const params=new URLSearchParams(location.search);
-  const file=params.get('file');
-  const status=document.getElementById('status');
-  const error=document.getElementById('error');
-  const pages=document.getElementById('pages');
-  const prev=document.getElementById('prev'), next=document.getElementById('next');
-  const pageInfo=document.getElementById('pageInfo'), zoomInfo=document.getElementById('zoomInfo');
-  if(!file){status.textContent='';error.classList.remove('hidden');error.textContent='Thiếu đường dẫn tài liệu. Vui lòng mở tài liệu từ danh sách của cổng thông tin.';return;}
-  if(!window.pdfjsLib){status.textContent='';error.classList.remove('hidden');error.textContent='Không tải được thư viện đọc PDF. Vui lòng kiểm tra kết nối Internet rồi thử lại.';return;}
+  const params=new URLSearchParams(location.search),file=params.get('file');
+  const status=document.getElementById('status'),error=document.getElementById('error');
+  const pages=document.getElementById('pages'),prev=document.getElementById('prev');
+  const next=document.getElementById('next'),pageInfo=document.getElementById('pageInfo');
+  if(!file){status.textContent='';error.classList.remove('hidden');error.textContent='Thiếu đường dẫn tài liệu. Vui lòng mở từ danh sách tài liệu.';return;}
+  if(!window.pdfjsLib){status.textContent='';error.classList.remove('hidden');error.textContent='Không tải được thư viện đọc PDF. Hãy kiểm tra kết nối Internet.';return;}
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  let pdf=null,current=1,scale=1,rendering=false,pending=null;
-  function updateControls(){
-    pageInfo.textContent=`Trang ${current} / ${pdf.numPages}`;
-    zoomInfo.textContent=Math.round(scale*100)+'%';
-    prev.disabled=current<=1;next.disabled=current>=pdf.numPages;
-  }
+  let pdf=null,current=1,rendering=false,pending=null;
+  function update(){pageInfo.textContent=`Trang ${current} / ${pdf.numPages}`;prev.disabled=current<=1;next.disabled=current>=pdf.numPages;}
   async function renderPage(n){
-    if(rendering){pending=n;return;}
-    rendering=true;
+    if(rendering){pending=n;return;} rendering=true;
     try{
-      const page=await pdf.getPage(n);
-      const base=page.getViewport({scale:1});
-      const width=Math.min(pages.clientWidth||window.innerWidth-16,900);
-      const viewport=page.getViewport({scale:Math.max(.5,width/base.width*scale)});
-      const canvas=document.createElement('canvas');
-      const ctx=canvas.getContext('2d');
+      const page=await pdf.getPage(n),base=page.getViewport({scale:1});
+      const width=Math.min(pages.clientWidth||window.innerWidth,1100);
+      const viewport=page.getViewport({scale:width/base.width});
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
       const dpr=Math.min(window.devicePixelRatio||1,2);
-      canvas.width=Math.floor(viewport.width*dpr);
-      canvas.height=Math.floor(viewport.height*dpr);
-      canvas.style.width=Math.floor(viewport.width)+'px';
-      canvas.style.height=Math.floor(viewport.height)+'px';
+      canvas.width=Math.floor(viewport.width*dpr);canvas.height=Math.floor(viewport.height*dpr);
+      canvas.style.width=Math.floor(viewport.width)+'px';canvas.style.height=Math.floor(viewport.height)+'px';
       ctx.setTransform(dpr,0,0,dpr,0,0);
       await page.render({canvasContext:ctx,viewport}).promise;
+      canvas.dataset.page=n;
       const old=pages.querySelector(`canvas[data-page="${n}"]`);
       if(old)old.replaceWith(canvas);else pages.appendChild(canvas);
-      canvas.dataset.page=n;
-      current=n;updateControls();
-      status.textContent='Đã tải tài liệu. Cuộn xuống để đọc các trang tiếp theo.';
-    }catch(e){status.textContent='Không thể hiển thị trang '+n+'. '+e.message;}
-    rendering=false;
-    if(pending!==null){const p=pending;pending=null;renderPage(p);}
+      current=n;update();
+      status.textContent=`Tài liệu có ${pdf.numPages} trang. Cuộn để đọc; dùng nút chuyển trang nếu cần.`;
+    }catch(e){status.textContent='Không hiển thị được trang '+n+'. '+e.message;}
+    rendering=false;if(pending!==null){const p=pending;pending=null;renderPage(p);}
   }
   try{
     const url=new URL(file,location.href);
-    if(url.origin!==location.origin)throw new Error('Tài liệu phải nằm cùng website GitHub Pages.');
+    if(url.origin!==location.origin)throw new Error('PDF phải nằm cùng website GitHub Pages.');
     pdf=await pdfjsLib.getDocument({url:url.href}).promise;
-    status.textContent=`Đã mở tài liệu gồm ${pdf.numPages} trang.`;
-    await renderPage(1);
-    // Render additional pages progressively for natural scrolling.
-    for(let p=2;p<=pdf.numPages;p++){
-      const page=await pdf.getPage(p);
-      const base=page.getViewport({scale:1});
-      const width=Math.min(pages.clientWidth||window.innerWidth-16,900);
-      const viewport=page.getViewport({scale:Math.max(.5,width/base.width*scale)});
+    pages.innerHTML='';
+    for(let p=1;p<=pdf.numPages;p++){
+      const page=await pdf.getPage(p),base=page.getViewport({scale:1});
+      const width=Math.min(pages.clientWidth||window.innerWidth,1100);
+      const viewport=page.getViewport({scale:width/base.width});
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
       const dpr=Math.min(window.devicePixelRatio||1,2);
       canvas.width=Math.floor(viewport.width*dpr);canvas.height=Math.floor(viewport.height*dpr);
@@ -100,15 +92,12 @@ canvas{display:block;width:100%;height:auto;margin:0 auto 14px;background:#fff;b
       ctx.setTransform(dpr,0,0,dpr,0,0);
       await page.render({canvasContext:ctx,viewport}).promise;
       canvas.dataset.page=p;pages.appendChild(canvas);
+      if(p===1){current=1;update();}
     }
-  }catch(e){
-    status.textContent='';error.classList.remove('hidden');
-    error.textContent='Không tải được PDF. '+e.message+' Hãy kiểm tra tên file và đường dẫn trên GitHub.';
-  }
-  prev.onclick=()=>{if(current>1){const c=pages.querySelector(`canvas[data-page="${current-1}"]`);if(c)c.scrollIntoView({behavior:'smooth'});current--;updateControls();}};
-  next.onclick=()=>{if(current<pdf.numPages){const c=pages.querySelector(`canvas[data-page="${current+1}"]`);if(c)c.scrollIntoView({behavior:'smooth'});current++;updateControls();}};
-  zoomIn.onclick=()=>{scale=Math.min(2,scale+.15);zoomInfo.textContent=Math.round(scale*100)+'%';status.textContent='Để áp dụng mức thu phóng mới, tải lại trang.';};
-  zoomOut.onclick=()=>{scale=Math.max(.6,scale-.15);zoomInfo.textContent=Math.round(scale*100)+'%';status.textContent='Để áp dụng mức thu phóng mới, tải lại trang.';};
+    status.textContent=`Đã tải xong ${pdf.numPages} trang.`;
+  }catch(e){status.textContent='';error.classList.remove('hidden');error.textContent='Không tải được PDF: '+e.message;}
+  prev.onclick=()=>{if(current>1){current--;update();const c=pages.querySelector(`canvas[data-page="${current}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}};
+  next.onclick=()=>{if(pdf&&current<pdf.numPages){current++;update();const c=pages.querySelector(`canvas[data-page="${current}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}};
 })();
 </script>
 </body>
