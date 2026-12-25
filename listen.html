@@ -4,251 +4,115 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c90000">
-<title>Nghe đọc nội dung tài liệu Hội nghị</title>
+<title>Nghe nội dung tài liệu Hội nghị</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f4ee;color:#35272a;font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f4ee;color:#35272a;font-family:Arial,Helvetica,sans-serif}
 header{background:linear-gradient(120deg,#fffdf8,#f5ead0);border-top:7px solid #c90000;border-bottom:3px solid #d8b45a;text-align:center;padding:20px 14px}
-header strong{color:#a90000}main{max-width:850px;margin:24px auto;padding:0 14px 35px}
+header strong{color:#a90000}
+main{max-width:850px;margin:24px auto;padding:0 14px 35px}
 .panel{background:#fffefa;border:1px solid #e8dfd1;border-radius:13px;padding:20px;box-shadow:0 3px 14px #3820160a}
-h1{font-size:22px;color:#a90000;margin:0 0 8px}.sub{color:#766b6d;font-size:14px;line-height:1.5}
-.controls{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}
-button,.back{border:0;border-radius:7px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px}
-button{background:#a90000;color:#fff}button.secondary{background:#f4e8c8;color:#6e4510}button:disabled{opacity:.45;cursor:not-allowed}
+h1{font-size:22px;color:#a90000;margin:0 0 8px}
+.sub{color:#766b6d;font-size:14px;line-height:1.5}
+audio{display:block;width:100%;margin:20px 0 14px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+label{font-weight:700;font-size:14px}
 select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
-.status{font-size:13px;color:#62575a;margin:10px 0;line-height:1.5}.progress{height:7px;background:#eee7dc;border-radius:8px;overflow:hidden}.bar{height:100%;width:0;background:#b58a32}
-.textbox{margin-top:17px;padding:15px;background:#fff;border:1px solid #eee5d8;border-radius:8px;line-height:1.75;white-space:pre-wrap;max-height:48vh;overflow:auto;font-size:15px}
-.back{display:inline-block;background:#a90000;color:#fff;margin-top:15px;text-decoration:none}
+.status{font-size:13px;color:#62575a;margin:10px 0;line-height:1.5}
+.progress{height:7px;background:#eee7dc;border-radius:8px;overflow:hidden}
+.bar{height:100%;width:0;background:#b58a32;transition:width .15s}
+.back{display:inline-block;background:#a90000;color:#fff;border-radius:7px;padding:11px 16px;font-weight:700;margin-top:15px;text-decoration:none}
 .warning{background:#fff8e8;border-left:4px solid #d8b45a;padding:12px;margin-top:14px;font-size:13px;line-height:1.5}
+.error{color:#a90000;font-weight:700}
 </style>
 </head>
 <body>
 <header><strong>ĐẢNG BỘ TRƯỜNG THCS VÀ THPT VẠN TƯỜNG</strong><div>Hội nghị tổng kết công tác Đảng bộ năm 2026</div></header>
 <main><section class="panel">
-<h1 id="docTitle">Nghe đọc nội dung tài liệu</h1>
-<div class="sub">NGUỒN ĐỌC: file Word (.docx) nguyên văn. PDF chỉ dùng để xem. Nút THỬ GIỌNG kiểm tra riêng bộ máy đọc Android.</div>
+<h1 id="docTitle">Nghe nội dung tài liệu</h1>
+<div class="sub">Âm thanh MP3 được tạo trước từ nội dung file Word tương ứng. Điện thoại chỉ phát MP3, không cần bộ máy đọc văn bản của Android.</div>
+<audio id="player" controls preload="metadata" playsinline>
+  Trình duyệt không hỗ trợ phát âm thanh HTML5.
+</audio>
 <div class="controls">
-<button id="start" disabled>▶ NGHE ĐỌC</button>
-<button id="testVoice" class="secondary">🔊 THỬ GIỌNG</button>
-<button id="pause" class="secondary" disabled>Ⅱ TẠM DỪNG</button>
-<button id="resume" class="secondary" disabled>▶ TIẾP TỤC</button>
-<button id="stop" class="secondary" disabled>■ DỪNG</button>
+<label for="rate">Tốc độ phát:</label>
+<select id="rate">
+<option value="0.8">Chậm</option>
+<option value="0.9">Vừa phải</option>
+<option value="1" selected>Bình thường</option>
+<option value="1.1">Nhanh vừa</option>
+<option value="1.25">Nhanh</option>
+</select>
 </div>
-<div class="controls"><label for="rate">Tốc độ đọc:</label>
-<select id="rate"><option value="0.8">Chậm</option><option value="0.95">Vừa phải</option><option value="1" selected>Bình thường</option><option value="1.15">Nhanh vừa</option></select></div>
-<div class="status" id="status">Đang tải nội dung Word…</div><div class="progress"><div class="bar" id="bar"></div></div>
-<div class="textbox" id="preview">Đang đọc nội dung Word…</div>
-<div class="warning">Nguồn đọc duy nhất: file Word (.docx). PDF chỉ dùng để xem. Đọc toàn bộ nội dung Word. Nếu lỗi, dùng THỬ GIỌNG để kiểm tra riêng bộ máy đọc của điện thoại.</div>
+<div class="status" id="status">Đang tải tệp âm thanh…</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="warning">Nguồn nội dung: file Word (.docx). Tệp MP3 được tạo từ Word trước khi đưa lên website. PDF vẫn dùng riêng cho chức năng xem tài liệu. Khi phát, điện thoại chỉ cần hỗ trợ MP3 như phát nhạc thông thường.</div>
 <a class="back" href="index.html">← VỀ DANH SÁCH TÀI LIỆU</a>
 </section></main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script>
 (function(){
-const file=new URLSearchParams(location.search).get('file');
-const names={
-'ke-hoach-tong-ket-dang-bo.pdf':'Kế hoạch tổng kết công tác Đảng bộ',
-'du-thao-bao-cao-dang-bo-2026-phuong-huong-2027.pdf':'Dự thảo Báo cáo Đảng bộ năm 2026 – Phương hướng 2027',
-'tham-luan-nguyen-cong-hung.pdf':'Tham luận Nguyễn Công Hưng',
-'tham-luan-vo-van.pdf':'Tham luận Võ Vân',
-'tham-luan-chi-bo-3.pdf':'Bài tham luận Chi bộ 3 năm 2026'
+const params=new URLSearchParams(location.search);
+const requested=params.get('file')||'';
+const docs={
+'ke-hoach-tong-ket-dang-bo.pdf':{
+ title:'Kế hoạch tổng kết công tác Đảng bộ',
+ audio:'ke-hoach-tong-ket-dang-bo.mp3'
+},
+'du-thao-bao-cao-dang-bo-2026-phuong-huong-2027.pdf':{
+ title:'Dự thảo Báo cáo Đảng bộ năm 2026 – Phương hướng 2027',
+ audio:'du-thao-bao-cao-dang-bo-2026-phuong-huong-2027.mp3'
+},
+'tham-luan-nguyen-cong-hung.pdf':{
+ title:'Tham luận Nguyễn Công Hưng',
+ audio:'tham-luan-nguyen-cong-hung.mp3'
+},
+'tham-luan-vo-van.pdf':{
+ title:'Tham luận Võ Vân',
+ audio:'tham-luan-vo-van.mp3'
+},
+'tham-luan-chi-bo-3.pdf':{
+ title:'Bài tham luận Chi bộ 3 năm 2026',
+ audio:'tham-luan-chi-bo-3.mp3'
+}
 };
 const $=id=>document.getElementById(id);
-$('docTitle').textContent=names[file]||'Nghe đọc nội dung tài liệu';
-let parts=[],current=0,active=false,paused=false,loaded=false,utterance=null;
-let speechRun=0, startTimer=null, watchdog=null;
-const synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+const doc=docs[requested];
+const player=$('player');
+if(!doc){
+ $('docTitle').textContent='Không xác định được tài liệu';
+ $('status').innerHTML='<span class="error">Thiếu hoặc sai tên tài liệu trong liên kết.</span>';
+ player.hidden=true;
+ return;
+}
+$('docTitle').textContent=doc.title;
+player.src=doc.audio;
+player.load();
 
-function status(s){$('status').textContent=s;}
-function setButtons(){
-  $('pause').disabled=!active||paused;
-  $('resume').disabled=!active||!paused;
-  $('stop').disabled=!active;
-}
-function clearTimers(){
-  if(startTimer){clearTimeout(startTimer);startTimer=null;}
-  if(watchdog){clearTimeout(watchdog);watchdog=null;}
-}
-function errorMessage(code){
-  const map={
-    'synthesis-failed':'Bộ máy đọc trên Android đã báo lỗi khi tạo giọng nói. Hãy kiểm tra phần “Đầu ra chuyển văn bản thành lời nói” trong Cài đặt.',
-    'synthesis-unavailable':'Android/Chrome không tìm thấy bộ máy đọc văn bản. Hãy cài đặt hoặc bật Speech Services by Google.',
-    'language-unavailable':'Bộ máy đọc hiện không có giọng tiếng Việt khả dụng. Hãy tải dữ liệu giọng tiếng Việt trong Cài đặt.',
-    'voice-unavailable':'Giọng được yêu cầu không khả dụng trên điện thoại. Trang sẽ không ép chọn giọng nữa; hãy thử lại.',
-    'audio-busy':'Âm thanh điện thoại đang bị ứng dụng khác chiếm dụng. Hãy đóng ứng dụng đang phát âm thanh rồi thử lại.',
-    'audio-hardware':'Chrome không truy cập được đầu ra âm thanh. Kiểm tra loa, tai nghe hoặc Bluetooth.',
-    'network':'Bộ máy đọc cần mạng nhưng kết nối đang lỗi.',
-    'not-allowed':'Trình duyệt chưa cho phép phát giọng. Hãy bấm trực tiếp nút NGHE ĐỌC hoặc THỬ GIỌNG.',
-    'text-too-long':'Đoạn văn quá dài đối với bộ máy đọc. Hãy thử lại với đoạn ngắn hơn.',
-    'invalid-argument':'Bộ máy đọc không chấp nhận tốc độ hoặc tham số hiện tại.'
-  };
-  return map[code] || ('Bộ máy đọc trả về lỗi: '+(code||'không xác định')+'.');
-}
-function stopSpeech(showMessage=true){
-  active=false;paused=false;speechRun++;clearTimers();
-  try{if(synth)synth.cancel();}catch(e){}
-  setButtons();
-  if(showMessage)status('Đã dừng đọc.');
-}
-function onSpeechError(e,run){
-  if(run!==speechRun)return;
-  const code=(e&&e.error)||'không xác định';
-  if(code==='canceled'||code==='interrupted')return;
-  active=false;paused=false;clearTimers();setButtons();
-  status(errorMessage(code)+' [Mã lỗi: '+code+']');
-}
-function makeUtterance(text,run,onEnd){
-  const u=new SpeechSynthesisUtterance(text);
-  utterance=u;
-  // IMPORTANT: Do not assign u.voice from getVoices() on Android.
-  // Chrome Android may list voices that are not actually installed/usable.
-  u.lang='vi-VN';
-  u.rate=Number($('rate').value)||1;
-  u.pitch=1;
-  u.volume=1;
-  u.onstart=()=>{
-    if(run!==speechRun)return;
-    if(watchdog){clearTimeout(watchdog);watchdog=null;}
-    status('Đang phát giọng tiếng Việt…');
-  };
-  u.onend=()=>{
-    if(run!==speechRun)return;
-    if(watchdog){clearTimeout(watchdog);watchdog=null;}
-    if(typeof onEnd==='function')onEnd();
-  };
-  u.onerror=(e)=>onSpeechError(e,run);
-  return u;
-}
-function speakTest(){
-  if(!synth || typeof SpeechSynthesisUtterance==='undefined'){
-    status('Trình duyệt không hỗ trợ SpeechSynthesis.');return;
-  }
-  clearTimers();
-  const hadQueue=synth.speaking||synth.pending||synth.paused;
-  speechRun++;const run=speechRun;
-  active=false;paused=false;
-  if(hadQueue){try{synth.cancel();}catch(e){}}
-  setButtons();
-  const text='Xin chào. Đây là câu kiểm tra giọng đọc tiếng Việt trên điện thoại.';
-  status('Đang thử bộ máy đọc của Android…');
-  const launch=()=>{
-    if(run!==speechRun)return;
-    const u=makeUtterance(text,run,()=>status('THỬ GIỌNG thành công. Bộ máy đọc Android đang hoạt động.'));
-    try{
-      // Do not assign a voice object and do not cancel on a clean first start.
-      synth.speak(u);
-      watchdog=setTimeout(()=>{
-        if(run===speechRun && utterance===u && !synth.speaking && !synth.pending){
-          status('Chrome chưa bắt đầu phát sau 8 giây. Kiểm tra bộ máy đọc trong Cài đặt Android.');
-        }
-      },8000);
-    }catch(e){
-      status('Không gọi được bộ máy đọc: '+(e.message||e));
-    }
-  };
-  if(hadQueue){startTimer=setTimeout(launch,180);}else{launch();}
-}
-function splitText(text){
-  const normalized=String(text||'').replace(/\r/g,'').trim();
-  const output=[];
-  for(const paragraph of normalized.split(/\n+/)){
-    let rest=paragraph.trim();
-    while(rest.length>130){
-      let cut=-1;
-      for(const mark of ['. ','? ','! ','; ',': ',', ',' ']){
-        const p=rest.lastIndexOf(mark,130);
-        if(p>55){cut=p+(mark===' '?0:1);break;}
-      }
-      if(cut<1)cut=130;
-      output.push(rest.slice(0,cut).trim());
-      rest=rest.slice(cut).trim();
-    }
-    if(rest)output.push(rest);
-  }
-  return output;
-}
-function speakPart(run){
-  if(run!==speechRun||!active||paused)return;
-  if(current>=parts.length){
-    active=false;paused=false;clearTimers();setButtons();
-    status('Đã đọc hết nội dung Word.');
-    $('bar').style.width='100%';return;
-  }
-  const text=parts[current];
-  const u=makeUtterance(text,run,()=>{
-    if(run!==speechRun||!active)return;
-    current++;
-    $('bar').style.width=(current/parts.length*100)+'%';
-    // Give Android's TTS service time to release the previous utterance.
-    startTimer=setTimeout(()=>speakPart(run),350);
-  });
-  try{
-    synth.speak(u);
-    watchdog=setTimeout(()=>{
-      if(run===speechRun && active && !paused && utterance===u && !synth.speaking && !synth.pending){
-        onSpeechError({error:'synthesis-failed'},run);
-      }
-    },8000);
-  }catch(e){
-    active=false;paused=false;clearTimers();setButtons();
-    status('Không gọi được bộ máy đọc: '+(e.message||e));
-  }
-}
-$('testVoice').onclick=speakTest;
-$('start').onclick=()=>{
-  if(!synth || typeof SpeechSynthesisUtterance==='undefined'){
-    status('Trình duyệt không hỗ trợ đọc văn bản.');return;
-  }
-  if(!loaded||!parts.length){status('Nội dung Word chưa tải xong.');return;}
-  clearTimers();
-  const hadQueue=synth.speaking||synth.pending||synth.paused;
-  speechRun++;const run=speechRun;
-  active=true;paused=false;current=0;$('bar').style.width='0%';setButtons();
-  status('Đang khởi động bộ máy đọc Android…');
-  if(hadQueue){
-    try{synth.cancel();}catch(e){}
-    // Only delay when flushing a previous queue; first start remains in the tap handler.
-    startTimer=setTimeout(()=>speakPart(run),180);
-  }else{
-    speakPart(run);
-  }
-};
-$('pause').onclick=()=>{
-  if(!active)return;
-  paused=true;
-  try{synth.pause();}catch(e){}
-  clearTimers();setButtons();status('Đã tạm dừng.');
-};
-$('resume').onclick=()=>{
-  if(!active)return;
-  paused=false;setButtons();
-  try{synth.resume();}catch(e){}
-  status('Đang tiếp tục đọc…');
-  if(!synth.speaking&&!synth.pending){
-    const run=speechRun;
-    startTimer=setTimeout(()=>speakPart(run),180);
-  }
-};
-$('stop').onclick=()=>stopSpeech(true);
-window.addEventListener('pagehide',()=>{try{if(synth)synth.cancel();}catch(e){}});
-if(!file){status('Thiếu tên tài liệu.');$('preview').textContent='Không xác định được tài liệu.';return;}
-if(!window.mammoth){status('Không tải được thư viện đọc Word. Kiểm tra kết nối Internet.');$('preview').textContent='Không thể tải bộ đọc Word.';return;}
-const wordFile=file.replace(/\.pdf$/i,'.docx');
-(async()=>{
- try{
-  status('Đang tải file Word: '+wordFile);
-  const response=await fetch(wordFile,{cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status+' – không tìm thấy '+wordFile);
-  const arrayBuffer=await response.arrayBuffer();
-  status('Đang trích xuất toàn bộ nội dung Word…');
-  const result=await mammoth.extractRawText({arrayBuffer});
-  const text=(result.value||'').replace(/\r\n?/g,'\n').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-  if(!text)throw new Error('File Word không có nội dung văn bản đọc được.');
-  $('preview').textContent=text;parts=splitText(text);loaded=true;$('start').disabled=false;
-  status('Đã tải nội dung Word ('+parts.length+' đoạn). Nhấn NGHE ĐỌC để bắt đầu.');
- }catch(e){
-  status('Không tải được Word: '+e.message);
-  $('preview').textContent='Kiểm tra file .docx đã được tải lên cùng thư mục với listen.html và tên file Word trùng tên PDF (chỉ khác đuôi .docx).';
+$('rate').addEventListener('change',()=>{player.playbackRate=Number($('rate').value)||1;});
+player.addEventListener('loadedmetadata',()=>{
+ $('status').textContent='Đã tải âm thanh. Nhấn nút phát để nghe.';
+});
+player.addEventListener('canplay',()=>{
+ $('status').textContent='Âm thanh đã sẵn sàng.';
+});
+player.addEventListener('play',()=>{$('status').textContent='Đang phát: '+doc.title;});
+player.addEventListener('pause',()=>{
+ if(!player.ended)$('status').textContent='Đã tạm dừng.';
+});
+player.addEventListener('ended',()=>{
+ $('status').textContent='Đã nghe hết tài liệu.';
+ $('bar').style.width='100%';
+});
+player.addEventListener('timeupdate',()=>{
+ if(Number.isFinite(player.duration)&&player.duration>0){
+  $('bar').style.width=(player.currentTime/player.duration*100)+'%';
  }
-})();
+});
+player.addEventListener('error',()=>{
+ const code=player.error?player.error.code:0;
+ $('status').innerHTML='<span class="error">Không tải được tệp MP3: '+doc.audio+'. Mã lỗi '+code+'. Hãy kiểm tra tệp MP3 đã được tải lên cùng thư mục với listen.html và tên tệp có đúng không.</span>';
+});
 })();
 </script>
-</body></html>
+</body>
+</html>
