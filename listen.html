@@ -49,7 +49,8 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
 <main>
 <section class="panel">
   <h1 id="docTitle">Nghe nội dung tài liệu</h1>
-  <div class="sub">Hãy dùng tai nghe hoặc nhỏ âm lượng nếu đồng chí đang trong phòng họp, hội nghị, nơi đông người. Xin cảm ơn!</div>
+  <div class="sub">Nội dung văn bản được lấy trực tiếp từ file Word tương ứng. Âm thanh MP3 là tệp riêng; PDF chỉ dùng để xem tài liệu.</div>
+  <div class="sub" id="audioGuidance" hidden>Vui lòng sử dụng tai nghe hoặc điều chỉnh âm lượng phù hợp khi nghe tài liệu để tránh ảnh hưởng đến những người xung quanh.</div>
 
   <section class="audio-box" id="audioBox" hidden>
     <strong>NGHE ĐỌC TÀI LIỆU</strong>
@@ -71,7 +72,7 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
   </section>
 
   <div class="notice" id="audioMissing" hidden>
-    Nội dung này chưa có âm thanh. Đồng chí xem dưới dạng PDF.
+    Tài liệu này hiện chưa có bản âm thanh. Đồng chí vui lòng đọc nội dung văn bản bên dưới hoặc xem tài liệu PDF.
     <br><a class="pdf-link" id="pdfLink" href="#">XEM TÀI LIỆU PDF</a>
   </div>
 
@@ -128,7 +129,7 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
     try {
       const response = await fetch(wordFile, {cache:"no-store"});
       if (!response.ok) {
-        $("wordStatus").textContent = "Không có nội dung văn bản quay về trang trước bấm Xem tài liệu để xem chi tiết";
+        $("wordStatus").textContent = "Không có nội dung văn bản vì không tìm thấy file Word: " + wordFile;
         $("wordStatus").className = "notice error";
         return;
       }
@@ -168,12 +169,14 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
       if (!response.ok || (type && !type.includes("audio") && !type.includes("octet-stream"))) {
         missing.hidden = false;
         audioBox.hidden = true;
+        $("audioGuidance").hidden = true;
         return;
       }
       player.src = mp3File;
       player.load();
       audioBox.hidden = false;
       missing.hidden = true;
+      $("audioGuidance").hidden = false;
     } catch (error) {
       // If HEAD is blocked by the host, let the audio element attempt the MP3 URL;
       // its own error event will display the missing-audio notice.
@@ -187,6 +190,7 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
   function showMissingAudio(){
     $("audioBox").hidden = true;
     $("audioMissing").hidden = false;
+    $("audioGuidance").hidden = true;
   }
 
   $("rate").addEventListener("change", function(){
