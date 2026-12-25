@@ -10,108 +10,213 @@
 body{margin:0;background:#f7f4ee;color:#35272a;font-family:Arial,Helvetica,sans-serif}
 header{background:linear-gradient(120deg,#fffdf8,#f5ead0);border-top:7px solid #c90000;border-bottom:3px solid #d8b45a;text-align:center;padding:20px 14px}
 header strong{color:#a90000}
-main{max-width:850px;margin:24px auto;padding:0 14px 35px}
+main{max-width:900px;margin:24px auto;padding:0 14px 35px}
 .panel{background:#fffefa;border:1px solid #e8dfd1;border-radius:13px;padding:20px;box-shadow:0 3px 14px #3820160a}
 h1{font-size:22px;color:#a90000;margin:0 0 8px}
 .sub{color:#766b6d;font-size:14px;line-height:1.5}
-audio{display:block;width:100%;margin:20px 0 14px}
-.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+.audio-box{margin-top:18px;padding:14px;border:1px solid #e8dfd1;border-radius:9px;background:#fff}
+audio{display:block;width:100%;margin:10px 0}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0}
 label{font-weight:700;font-size:14px}
 select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
 .status{font-size:13px;color:#62575a;margin:10px 0;line-height:1.5}
-.progress{height:7px;background:#eee7dc;border-radius:8px;overflow:hidden}
+.progress{height:7px;background:#eee7dc;border-radius:8px;overflow:hidden;margin-top:8px}
 .bar{height:100%;width:0;background:#b58a32;transition:width .15s}
-.back{display:inline-block;background:#a90000;color:#fff;border-radius:7px;padding:11px 16px;font-weight:700;margin-top:15px;text-decoration:none}
-.warning{background:#fff8e8;border-left:4px solid #d8b45a;padding:12px;margin-top:14px;font-size:13px;line-height:1.5}
-.error{color:#a90000;font-weight:700}
+.back,.pdf-link{display:inline-block;border-radius:7px;padding:11px 16px;font-weight:700;text-decoration:none}
+.back{background:#a90000;color:#fff;margin-top:16px}
+.pdf-link{background:#fff4dc;color:#8e0000;border:1px solid #dfc47b;margin-top:8px}
+.notice{background:#fff8e8;border-left:4px solid #d8b45a;padding:12px;margin-top:12px;font-size:14px;line-height:1.55}
+.notice.error{background:#fff0ef;border-left-color:#b60000;color:#9b0000}
+.notice.success{background:#f4f8f1;border-left-color:#6d8d54;color:#304b26}
+.word-heading{font-size:18px;color:#8d0000;margin:0 0 12px}
+.word-content{margin-top:18px;padding:18px;border:1px solid #e8dfd1;border-radius:9px;background:#fff;line-height:1.7;font-size:15px;overflow-wrap:anywhere}
+.word-content h1,.word-content h2,.word-content h3,.word-content h4{color:#8d0000;line-height:1.4}
+.word-content h1{font-size:20px}.word-content h2{font-size:18px}.word-content h3{font-size:16px}
+.word-content p{margin:0 0 12px}
+.word-content table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+.word-content td,.word-content th{border:1px solid #cfc6b8;padding:7px;vertical-align:top}
+.word-content img{max-width:100%;height:auto}
+.loading{color:#766b6d;font-style:italic}
+[hidden]{display:none!important}
+@media(max-width:600px){.panel{padding:15px}h1{font-size:19px}.word-content{padding:12px;font-size:14px}}
 </style>
 </head>
 <body>
-<header><strong>ĐẢNG BỘ TRƯỜNG THCS VÀ THPT VẠN TƯỜNG</strong><div>Hội nghị tổng kết công tác Đảng bộ năm 2026</div></header>
-<main><section class="panel">
-<h1 id="docTitle">Nghe nội dung tài liệu</h1>
-<div class="sub">Âm thanh MP3 được tạo trước từ nội dung file Word tương ứng. Điện thoại chỉ phát MP3, không cần bộ máy đọc văn bản của Android.</div>
-<audio id="player" controls preload="metadata" playsinline>
-  Trình duyệt không hỗ trợ phát âm thanh HTML5.
-</audio>
-<div class="controls">
-<label for="rate">Tốc độ phát:</label>
-<select id="rate">
-<option value="0.8">Chậm</option>
-<option value="0.9">Vừa phải</option>
-<option value="1" selected>Bình thường</option>
-<option value="1.1">Nhanh vừa</option>
-<option value="1.25">Nhanh</option>
-</select>
-</div>
-<div class="status" id="status">Đang tải tệp âm thanh…</div>
-<div class="progress"><div class="bar" id="bar"></div></div>
-<div class="warning">Nguồn nội dung: file Word (.docx). Tệp MP3 được tạo từ Word trước khi đưa lên website. PDF vẫn dùng riêng cho chức năng xem tài liệu. Khi phát, điện thoại chỉ cần hỗ trợ MP3 như phát nhạc thông thường.</div>
-<a class="back" href="index.html">← VỀ DANH SÁCH TÀI LIỆU</a>
-</section></main>
+<header>
+  <strong>ĐẢNG BỘ TRƯỜNG THCS VÀ THPT VẠN TƯỜNG</strong>
+  <div>Hội nghị tổng kết công tác Đảng bộ năm 2026</div>
+</header>
+<main>
+<section class="panel">
+  <h1 id="docTitle">Nghe nội dung tài liệu</h1>
+  <div class="sub">Nội dung văn bản được lấy trực tiếp từ file Word tương ứng. Âm thanh MP3 là tệp riêng; PDF chỉ dùng để xem tài liệu.</div>
+
+  <section class="audio-box" id="audioBox" hidden>
+    <strong>NGHE ĐỌC TÀI LIỆU</strong>
+    <audio id="player" controls preload="metadata" playsinline>
+      Trình duyệt không hỗ trợ phát âm thanh HTML5.
+    </audio>
+    <div class="controls">
+      <label for="rate">Tốc độ phát:</label>
+      <select id="rate">
+        <option value="0.8">Chậm</option>
+        <option value="0.9">Vừa phải</option>
+        <option value="1" selected>Bình thường</option>
+        <option value="1.1">Nhanh vừa</option>
+        <option value="1.25">Nhanh</option>
+      </select>
+    </div>
+    <div class="status" id="audioStatus">Đang kiểm tra tệp âm thanh…</div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </section>
+
+  <div class="notice" id="audioMissing" hidden>
+    Nội dung này chưa có âm thanh. Đồng chí xem dưới dạng PDF.
+    <br><a class="pdf-link" id="pdfLink" href="#">XEM TÀI LIỆU PDF</a>
+  </div>
+
+  <section class="word-content" aria-live="polite">
+    <h2 class="word-heading">NỘI DUNG VĂN BẢN</h2>
+    <div id="wordStatus" class="loading">Đang tải nội dung Word…</div>
+    <article id="wordContent"></article>
+  </section>
+
+  <a class="back" href="index.html">← VỀ DANH SÁCH TÀI LIỆU</a>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script>
 (function(){
-const params=new URLSearchParams(location.search);
-const requested=params.get('file')||'';
-const docs={
-'ke-hoach-tong-ket-dang-bo.pdf':{
- title:'Kế hoạch tổng kết công tác Đảng bộ',
- audio:'ke-hoach-tong-ket-dang-bo.mp3'
-},
-'du-thao-bao-cao-dang-bo-2026-phuong-huong-2027.pdf':{
- title:'Dự thảo Báo cáo Đảng bộ năm 2026 – Phương hướng 2027',
- audio:'du-thao-bao-cao-dang-bo-2026-phuong-huong-2027.mp3'
-},
-'tham-luan-nguyen-cong-hung.pdf':{
- title:'Tham luận Nguyễn Công Hưng',
- audio:'tham-luan-nguyen-cong-hung.mp3'
-},
-'tham-luan-vo-van.pdf':{
- title:'Tham luận Võ Vân',
- audio:'tham-luan-vo-van.mp3'
-},
-'tham-luan-chi-bo-3.pdf':{
- title:'Bài tham luận Chi bộ 3 năm 2026',
- audio:'tham-luan-chi-bo-3.mp3'
-}
-};
-const $=id=>document.getElementById(id);
-const doc=docs[requested];
-const player=$('player');
-if(!doc){
- $('docTitle').textContent='Không xác định được tài liệu';
- $('status').innerHTML='<span class="error">Thiếu hoặc sai tên tài liệu trong liên kết.</span>';
- player.hidden=true;
- return;
-}
-$('docTitle').textContent=doc.title;
-player.src=doc.audio;
-player.load();
+  "use strict";
+  const params = new URLSearchParams(location.search);
+  const requested = params.get("file") || "";
+  const docs = {
+    "ke-hoach-tong-ket-dang-bo.pdf": {
+      title: "Kế hoạch tổng kết công tác Đảng bộ"
+    },
+    "du-thao-bao-cao-dang-bo-2026-phuong-huong-2027.pdf": {
+      title: "Dự thảo Báo cáo Đảng bộ năm 2026 – Phương hướng 2027"
+    },
+    "tham-luan-nguyen-cong-hung.pdf": {
+      title: "Tham luận Nguyễn Công Hưng"
+    },
+    "tham-luan-vo-van.pdf": {
+      title: "Tham luận Võ Vân"
+    },
+    "tham-luan-chi-bo-3.pdf": {
+      title: "Bài tham luận Chi bộ 3 năm 2026"
+    }
+  };
 
-$('rate').addEventListener('change',()=>{player.playbackRate=Number($('rate').value)||1;});
-player.addEventListener('loadedmetadata',()=>{
- $('status').textContent='Đã tải âm thanh. Nhấn nút phát để nghe.';
-});
-player.addEventListener('canplay',()=>{
- $('status').textContent='Âm thanh đã sẵn sàng.';
-});
-player.addEventListener('play',()=>{$('status').textContent='Đang phát: '+doc.title;});
-player.addEventListener('pause',()=>{
- if(!player.ended)$('status').textContent='Đã tạm dừng.';
-});
-player.addEventListener('ended',()=>{
- $('status').textContent='Đã nghe hết tài liệu.';
- $('bar').style.width='100%';
-});
-player.addEventListener('timeupdate',()=>{
- if(Number.isFinite(player.duration)&&player.duration>0){
-  $('bar').style.width=(player.currentTime/player.duration*100)+'%';
- }
-});
-player.addEventListener('error',()=>{
- const code=player.error?player.error.code:0;
- $('status').innerHTML='<span class="error">Không tải được tệp MP3: '+doc.audio+'. Mã lỗi '+code+'. Hãy kiểm tra tệp MP3 đã được tải lên cùng thư mục với listen.html và tên tệp có đúng không.</span>';
-});
+  const $ = id => document.getElementById(id);
+  const doc = docs[requested];
+  if (!doc) {
+    $("docTitle").textContent = "Không xác định được tài liệu";
+    $("wordStatus").textContent = "Không xác định được tên tài liệu trong liên kết.";
+    $("audioMissing").hidden = false;
+    $("audioMissing").textContent = "Không xác định được tệp PDF tương ứng.";
+    return;
+  }
+
+  const wordFile = requested.replace(/\.pdf$/i, ".docx");
+  const mp3File = requested.replace(/\.pdf$/i, ".mp3");
+  $("docTitle").textContent = doc.title;
+  $("pdfLink").href = "viewer.html?file=" + encodeURIComponent(requested);
+
+  async function loadWord(){
+    try {
+      const response = await fetch(wordFile, {cache:"no-store"});
+      if (!response.ok) {
+        $("wordStatus").textContent = "Không có nội dung văn bản vì không tìm thấy file Word: " + wordFile;
+        $("wordStatus").className = "notice error";
+        return;
+      }
+      const arrayBuffer = await response.arrayBuffer();
+      if (!window.mammoth) {
+        $("wordStatus").textContent = "Không tải được công cụ đọc Word. Hãy kiểm tra kết nối Internet rồi tải lại trang.";
+        $("wordStatus").className = "notice error";
+        return;
+      }
+      const result = await mammoth.convertToHtml({arrayBuffer:arrayBuffer});
+      const cleanHtml = result.value || "";
+      const textOnly = cleanHtml.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+      if (!textOnly) {
+        $("wordStatus").textContent = "File Word có tồn tại nhưng không có nội dung văn bản để hiển thị.";
+        $("wordStatus").className = "notice error";
+        return;
+      }
+      $("wordContent").innerHTML = cleanHtml;
+      $("wordStatus").remove();
+      if (result.messages && result.messages.length) {
+        console.info("Thông tin chuyển đổi Word:", result.messages);
+      }
+    } catch (error) {
+      $("wordStatus").textContent = "Không đọc được file Word. Kiểm tra tệp .docx có đúng tên và đã tải lên cùng thư mục với listen.html.";
+      $("wordStatus").className = "notice error";
+      console.error(error);
+    }
+  }
+
+  async function loadAudio(){
+    const audioBox = $("audioBox");
+    const missing = $("audioMissing");
+    const player = $("player");
+    try {
+      const response = await fetch(mp3File, {method:"HEAD", cache:"no-store"});
+      const type = (response.headers.get("content-type") || "").toLowerCase();
+      if (!response.ok || (type && !type.includes("audio") && !type.includes("octet-stream"))) {
+        missing.hidden = false;
+        audioBox.hidden = true;
+        return;
+      }
+      player.src = mp3File;
+      player.load();
+      audioBox.hidden = false;
+      missing.hidden = true;
+    } catch (error) {
+      // If HEAD is blocked by the host, let the audio element attempt the MP3 URL;
+      // its own error event will display the missing-audio notice.
+      player.src = mp3File;
+      player.load();
+      audioBox.hidden = false;
+      player.addEventListener("error", showMissingAudio, {once:true});
+    }
+  }
+
+  function showMissingAudio(){
+    $("audioBox").hidden = true;
+    $("audioMissing").hidden = false;
+  }
+
+  $("rate").addEventListener("change", function(){
+    $("player").playbackRate = Number(this.value) || 1;
+  });
+  $("player").addEventListener("loadedmetadata", function(){
+    $("audioStatus").textContent = "Đã tải âm thanh. Nhấn nút phát để nghe.";
+  });
+  $("player").addEventListener("canplay", function(){
+    $("audioStatus").textContent = "Âm thanh đã sẵn sàng.";
+  });
+  $("player").addEventListener("play", function(){
+    $("audioStatus").textContent = "Đang phát: " + doc.title;
+  });
+  $("player").addEventListener("pause", function(){
+    if (!this.ended) $("audioStatus").textContent = "Đã tạm dừng.";
+  });
+  $("player").addEventListener("ended", function(){
+    $("audioStatus").textContent = "Đã nghe hết tài liệu.";
+    $("bar").style.width = "100%";
+  });
+  $("player").addEventListener("timeupdate", function(){
+    if (Number.isFinite(this.duration) && this.duration > 0) {
+      $("bar").style.width = (this.currentTime / this.duration * 100) + "%";
+    }
+  });
+  $("player").addEventListener("error", showMissingAudio);
+
+  loadWord();
+  loadAudio();
 })();
 </script>
 </body>
