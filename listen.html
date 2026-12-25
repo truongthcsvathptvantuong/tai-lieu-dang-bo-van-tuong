@@ -128,7 +128,7 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
     try {
       const response = await fetch(wordFile, {cache:"no-store"});
       if (!response.ok) {
-        $("wordStatus").textContent = "Không có nội dung văn bản vì không tìm thấy file Word: " + wordFile;
+        $("wordStatus").textContent = "Không có nội dung văn bản quay về trang trước bấm Xem tài liệu để xem chi tiết";
         $("wordStatus").className = "notice error";
         return;
       }
