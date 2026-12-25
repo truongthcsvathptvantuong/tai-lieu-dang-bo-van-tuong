@@ -49,9 +49,7 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
 <main>
 <section class="panel">
   <h1 id="docTitle">Nghe nội dung tài liệu</h1>
-  <div class="sub">Nội dung văn bản được lấy trực tiếp từ file Word tương ứng. Âm thanh MP3 là tệp riêng; PDF chỉ dùng để xem tài liệu.</div>
   <div class="sub" id="audioGuidance" hidden>Vui lòng sử dụng tai nghe hoặc điều chỉnh âm lượng phù hợp khi nghe tài liệu để tránh ảnh hưởng đến những người xung quanh.</div>
-
   <section class="audio-box" id="audioBox" hidden>
     <strong>NGHE ĐỌC TÀI LIỆU</strong>
     <audio id="player" controls preload="metadata" playsinline>
@@ -129,7 +127,7 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
     try {
       const response = await fetch(wordFile, {cache:"no-store"});
       if (!response.ok) {
-        $("wordStatus").textContent = "Không có nội dung văn bản vì không tìm thấy file Word: " + wordFile;
+        $("wordStatus").textContent = "Không có nội dung văn bản";
         $("wordStatus").className = "notice error";
         return;
       }
