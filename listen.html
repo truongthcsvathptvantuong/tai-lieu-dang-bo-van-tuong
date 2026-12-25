@@ -54,6 +54,67 @@ const $=id=>document.getElementById(id);
 $('docTitle').textContent=names[file]||'Nghe đọc nội dung tài liệu';
 let parts=[],current=0,active=false,paused=false,loaded=false,utterance=null;
 let voices=[];
+
+// Gom các mục chữ trong PDF thành từng dòng theo vị trí hiển thị.
+function groupPageItems(items, viewport) {
+  const rows = [];
+  const pageHeight = viewport.height;
+  for (const item of items) {
+    const value = (item.str || "").replace(/\s+/g, " ").trim();
+    if (!value) continue;
+    const x = item.transform ? item.transform[4] : 0;
+    const y = item.transform ? pageHeight - item.transform[5] : 0;
+    const height = Math.abs(item.height || (item.transform ? item.transform[3] : 10)) || 10;
+    let row = rows.find(r => Math.abs(r.y - y) <= Math.max(3, height * 0.55));
+    if (!row) {
+      row = { y, items: [] };
+      rows.push(row);
+    }
+    row.items.push({ x, text: value });
+  }
+  rows.sort((a, b) => a.y - b.y);
+  return rows.map(row => row.items.sort((a, b) => a.x - b.x)
+    .map(v => v.text).join(" ").replace(/\s+/g, " ").trim());
+}
+
+function cleanLine(value) {
+  return String(value || "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isBoilerplate(value) {
+  const s = cleanLine(value).toLocaleLowerCase("vi");
+  if (!s) return true;
+  return /^(trang\s+\d+(\s*\/\s*\d+)?|www\.\S+|https?:\/\/\S+)$/.test(s) ||
+    /^(đảng bộ|đảng ủy)\s+(xã|huyện|tỉnh|trường)\b/.test(s) ||
+    /^(cộng hòa xã hội chủ nghĩa việt nam|độc lập\s*[-–—]\s*tự do\s*[-–—]\s*hạnh phúc|đảng cộng sản việt nam)$/.test(s);
+}
+
+// Chia văn bản thành đoạn ngắn để SpeechSynthesis trên Android ít bị treo.
+function splitText(value) {
+  const normalized = String(value || "").replace(/\r/g, "").trim();
+  if (!normalized) return [];
+  const maxLen = 220;
+  const result = [];
+  for (const paragraph of normalized.split(/\n+/)) {
+    let rest = paragraph.trim();
+    while (rest.length > maxLen) {
+      let cut = -1;
+      for (const mark of [". ", "? ", "! ", "; ", ", ", " "]) {
+        const pos = rest.lastIndexOf(mark, maxLen);
+        if (pos > maxLen * 0.55) { cut = pos + mark.length - (mark === " " ? 0 : 1); break; }
+      }
+      if (cut < 1) cut = maxLen;
+      result.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    if (rest) result.push(rest);
+  }
+  return result;
+}
+
 function status(s){$('status').textContent=s;}
 function refreshVoices(){voices=window.speechSynthesis?window.speechSynthesis.getVoices():[];}
 if('speechSynthesis' in window){
@@ -106,6 +167,10 @@ function next(){
  }catch(e){failSpeech('Không khởi động được giọng đọc: '+e.message);}
 }
 $('start').onclick=()=>{
+ if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined'){
+  status('Trình duyệt này chưa hỗ trợ đọc văn bản. Thầy hãy mở trang bằng Chrome.');
+  return;
+ }
  if(!loaded||!parts.length){status('Nội dung chưa tải xong. Vui lòng chờ rồi thử lại.');return;}
  try{speechSynthesis.cancel();}catch(e){}
  current=0;active=true;paused=false;$('bar').style.width='0%';setControls();
