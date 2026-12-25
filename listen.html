@@ -2,65 +2,117 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#d20f0b">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c90000">
 <title>Nghe đọc tài liệu Hội nghị</title>
 <style>
-:root{--red:#d20f0b;--dark:#a90d08;--gold:#f4cf58;--paper:#fffdf5;--ink:#34251d;--muted:#78665a}
-*{box-sizing:border-box}body{margin:0;background:#fff8e9;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
-header{background:linear-gradient(135deg,#d20f0b,#a90d08);color:#fff;text-align:center;padding:24px 16px;border-bottom:4px solid var(--gold)}
-header .brand{font-weight:800;color:#ffe9a0;font-size:13px;letter-spacing:1px}header h1{font:900 27px Georgia,serif;color:#fff0a8;margin:10px 0 5px}header p{margin:0;font-size:13px;color:#fff5d5}
-main{max-width:720px;margin:24px auto;padding:0 14px 32px}.panel{background:var(--paper);border:1px solid #f0d995;border-radius:14px;padding:20px;box-shadow:0 4px 14px rgba(172,71,12,.08)}
-#docTitle{font-size:19px;color:#7f1710;margin:0 0 8px;line-height:1.4}#status{font-size:14px;color:var(--muted);line-height:1.55;margin:0 0 16px}
-.controls{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.btn{border:0;border-radius:8px;padding:12px 17px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:linear-gradient(135deg,#e51b12,#bd100a);color:#fff}.secondary{background:#f6e6b5;color:#7f1710;border:1px solid #e6c65f}.btn:disabled{opacity:.45;cursor:not-allowed}
-label{font-size:13px;font-weight:700;color:#62451c}select{display:block;margin-top:7px;width:100%;max-width:260px;padding:10px;border:1px solid #e3ce91;border-radius:7px;background:white;color:var(--ink)}.progress{height:7px;background:#f1e4c4;border-radius:10px;overflow:hidden;margin:16px 0 8px}.bar{height:100%;width:0;background:#d20f0b;transition:width .2s}#pageInfo{font-size:12px;color:var(--muted)}.back{display:inline-block;margin-top:17px;color:#a90d08;text-decoration:none;font-weight:700}
-@media(max-width:480px){.panel{padding:16px}.controls .btn{flex:1 1 calc(50% - 9px)}}
+*{box-sizing:border-box}body{margin:0;background:#f7f4ee;color:#35272a;font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(120deg,#fffdf8,#f5ead0);border-top:7px solid #c90000;border-bottom:3px solid #d8b45a;text-align:center;padding:20px 14px}
+header strong{color:#a90000}main{max-width:850px;margin:24px auto;padding:0 14px 35px}
+.panel{background:#fffefa;border:1px solid #e8dfd1;border-radius:13px;padding:20px;box-shadow:0 3px 14px #3820160a}
+h1{font-size:22px;color:#a90000;margin:0 0 8px}.sub{color:#766b6d;font-size:14px;line-height:1.5}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}
+button,.back{border:0;border-radius:7px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px}
+button{background:#a90000;color:#fff}button.secondary{background:#f4e8c8;color:#6e4510}button:disabled{opacity:.45;cursor:not-allowed}
+select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
+.status{font-size:13px;color:#62575a;margin:10px 0;line-height:1.5}.progress{height:7px;background:#eee7dc;border-radius:8px;overflow:hidden}.bar{height:100%;width:0;background:#b58a32}
+.textbox{margin-top:17px;padding:15px;background:#fff;border:1px solid #eee5d8;border-radius:8px;line-height:1.75;white-space:pre-wrap;max-height:48vh;overflow:auto;font-size:15px}
+.back{display:inline-block;background:#a90000;color:#fff;margin-top:15px;text-decoration:none}
+.warning{background:#fff8e8;border-left:4px solid #d8b45a;padding:12px;margin-top:14px;font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
-<header><div class="brand">ĐẢNG BỘ TRƯỜNG THCS VÀ THPT VẠN TƯỜNG</div><h1>NGHE ĐỌC TÀI LIỆU</h1><p>Hội nghị tổng kết công tác Đảng bộ năm 2026</p></header>
+<header><strong>ĐẢNG BỘ TRƯỜNG THCS VÀ THPT VẠN TƯỜNG</strong><div>Hội nghị tổng kết công tác Đảng bộ năm 2026</div></header>
 <main><section class="panel">
-<h2 id="docTitle">Đang chuẩn bị tài liệu…</h2>
-<p id="status" role="status" aria-live="polite">Đang tải công cụ đọc PDF. Vui lòng chờ.</p>
-<div class="controls"><button class="btn primary" id="play" disabled>▶ Nghe đọc</button><button class="btn secondary" id="pause" disabled>Ⅱ Tạm dừng</button><button class="btn secondary" id="stop" disabled>■ Dừng</button></div>
-<label for="rate">Tốc độ đọc</label><select id="rate"><option value="0.8">Chậm – 0,8x</option><option value="1" selected>Bình thường – 1x</option><option value="1.2">Nhanh vừa – 1,2x</option><option value="1.5">Nhanh – 1,5x</option></select>
-<div class="progress"><div class="bar" id="bar"></div></div><div id="pageInfo">Chưa có nội dung đọc.</div>
-<a class="back" href="index.html">← Quay lại danh sách tài liệu</a>
+<h1 id="docTitle">Nghe đọc tài liệu</h1>
+<div class="sub">Tải nội dung PDF trước, sau đó nhấn “NGHE ĐỌC”. Âm thanh phát bằng giọng đọc có sẵn trên thiết bị/trình duyệt.</div>
+<div class="controls">
+<button id="start" disabled>▶ NGHE ĐỌC</button>
+<button id="pause" class="secondary" disabled>Ⅱ TẠM DỪNG</button>
+<button id="resume" class="secondary" disabled>▶ TIẾP TỤC</button>
+<button id="stop" class="secondary" disabled>■ DỪNG</button>
+</div>
+<div class="controls">
+<label for="rate">Tốc độ đọc:</label>
+<select id="rate"><option value="0.8">Chậm</option><option value="1" selected>Bình thường</option><option value="1.15">Nhanh vừa</option><option value="1.3">Nhanh</option></select>
+</div>
+<div class="status" id="status">Đang khởi tạo…</div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="textbox" id="preview">Đang tải nội dung PDF…</div>
+<div class="warning" id="warning">Nếu tài liệu là PDF scan (chỉ có ảnh), cần OCR để chuyển ảnh thành văn bản trước khi nghe đọc.</div>
+<a class="back" href="index.html">← VỀ DANH SÁCH TÀI LIỆU</a>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-const params=new URLSearchParams(location.search);const file=params.get('file');
-const titles={
-'ke-hoach-tong-ket-dang-bo.pdf':'Kế hoạch tổng kết công tác Đảng bộ',
-'du-thao-bao-cao-dang-bo-2026-phuong-huong-2027.pdf':'Dự thảo Báo cáo Đảng bộ năm 2026 – Phương hướng 2027',
-'tham-luan-nguyen-cong-hung.pdf':'Tham luận Nguyễn Công Hưng',
-'tham-luan-vo-van.pdf':'Tham luận Võ Vân',
-'tham-luan-chi-bo-3.pdf':'Bài tham luận Chi bộ 3 năm 2026'};
-const title=document.getElementById('docTitle'),status=document.getElementById('status'),play=document.getElementById('play'),pause=document.getElementById('pause'),stop=document.getElementById('stop'),rate=document.getElementById('rate'),bar=document.getElementById('bar'),pageInfo=document.getElementById('pageInfo');
-let chunks=[],utterance=null,chunkIndex=0,paused=false;
-title.textContent=titles[file]||'Tài liệu Hội nghị';
-function setStatus(t){status.textContent=t}
-function cleanText(t){return t.replace(/\s+/g,' ').replace(/([,;:])(?=\S)/g,'$1 ').trim()}
-async function loadPdf(){
- if(!file||file.includes('/')||file.includes('..')){setStatus('Đường dẫn tài liệu không hợp lệ.');return}
- if(!window.pdfjsLib){setStatus('Không tải được công cụ đọc PDF. Vui lòng kiểm tra kết nối Internet.');return}
+(function(){
+ const file=new URLSearchParams(location.search).get('file');
+ const names={
+ 'ke-hoach-tong-ket-dang-bo.pdf':'Kế hoạch tổng kết công tác Đảng bộ',
+ 'du-thao-bao-cao-dang-bo-2026-phuong-huong-2027.pdf':'Dự thảo Báo cáo Đảng bộ năm 2026 – Phương hướng 2027',
+ 'tham-luan-nguyen-cong-hung.pdf':'Tham luận Nguyễn Công Hưng',
+ 'tham-luan-vo-van.pdf':'Tham luận Võ Vân',
+ 'tham-luan-chi-bo-3.pdf':'Bài tham luận Chi bộ 3 năm 2026'
+ };
+ const $=id=>document.getElementById(id);
+ $('docTitle').textContent=names[file]||'Nghe đọc tài liệu';
+ let parts=[],current=0,active=false,paused=false,loaded=false;
+ function status(s){$('status').textContent=s;}
+ function stop(){active=false;paused=false;window.speechSynthesis.cancel();$('bar').style.width='0%';$('pause').disabled=true;$('resume').disabled=true;$('stop').disabled=true;}
+ function splitText(t){
+   // Keep utterances short for better compatibility with mobile browsers.
+   const sentences=t.replace(/\s+/g,' ').match(/[^.!?。！？]+[.!?。！？]?/g)||[t];
+   const out=[];let buf='';
+   for(const sentence of sentences){const s=sentence.trim();if(!s)continue;
+     if((buf+' '+s).length>220&&buf){out.push(buf);buf=s;}else{buf+=(buf?' ':'')+s;}
+   } if(buf)out.push(buf);return out;
+ }
+ function next(){
+   if(!active||paused)return;
+   if(current>=parts.length){active=false;status('Đã đọc hết tài liệu.');$('bar').style.width='100%';$('pause').disabled=true;$('stop').disabled=true;return;}
+   const u=new SpeechSynthesisUtterance(parts[current]);
+   u.lang='vi-VN';u.rate=Number($('rate').value);u.pitch=1;
+   const voices=window.speechSynthesis.getVoices();
+   const vi=voices.find(v=>/^vi([-_]|$)/i.test(v.lang));
+   if(vi)u.voice=vi;
+   u.onstart=()=>status('Đang đọc đoạn '+(current+1)+'/'+parts.length+(vi?' · '+vi.name:' · giọng mặc định của thiết bị'));
+   u.onend=()=>{current++;$('bar').style.width=(current/parts.length*100)+'%';if(active&&!paused)setTimeout(next,120);};
+   u.onerror=e=>{active=false;status('Trình duyệt không phát được giọng đọc ('+(e.error||'lỗi phát âm thanh')+'). Hãy thử Chrome/Edge và kiểm tra âm lượng thiết bị.');$('pause').disabled=true;$('stop').disabled=true;};
+   window.speechSynthesis.speak(u);
+ }
+ $('start').addEventListener('click',()=>{
+   if(!loaded)return;
+   window.speechSynthesis.cancel();current=0;active=true;paused=false;
+   $('pause').disabled=false;$('resume').disabled=true;$('stop').disabled=false;
+   // Calling speak directly from this click keeps it within the user's playback gesture.
+   next();
+ });
+ $('pause').onclick=()=>{if(!active)return;paused=true;window.speechSynthesis.pause();$('resume').disabled=false;status('Đã tạm dừng.');};
+ $('resume').onclick=()=>{if(!active)return;paused=false;window.speechSynthesis.resume();$('resume').disabled=true;status('Đang tiếp tục đọc…');if(!window.speechSynthesis.speaking)setTimeout(next,100);};
+ $('stop').onclick=()=>{stop();status('Đã dừng đọc.');};
+ window.addEventListener('pagehide',()=>window.speechSynthesis.cancel());
+ if(!file){status('Thiếu tham số tên file PDF.');$('preview').textContent='Không xác định được tài liệu.';return;}
+ if(!window.pdfjsLib){status('Không tải được thư viện PDF.js. Kiểm tra Internet hoặc CDN có bị chặn.');$('preview').textContent='Không thể tải bộ đọc PDF.';return;}
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
- try{const pdf=await pdfjsLib.getDocument(file).promise;chunks=[];
-  for(let i=1;i<=pdf.numPages;i++){setStatus('Đang trích xuất nội dung trang '+i+'/'+pdf.numPages+'…');const page=await pdf.getPage(i);const content=await page.getTextContent();const text=cleanText(content.items.map(x=>x.str).join(' '));if(text)chunks.push({page:i,text});}
-  if(!chunks.length){setStatus('PDF này không có lớp văn bản để đọc tự động (có thể là bản scan ảnh). Cần OCR trước khi nghe.');return}
-  setStatus('Đã sẵn sàng. Nhấn “Nghe đọc” để bắt đầu. Giọng đọc phụ thuộc giọng tiếng Việt có trên thiết bị.');pageInfo.textContent='Tài liệu có '+pdf.numPages+' trang; đã nhận diện nội dung '+chunks.length+' trang.';play.disabled=false;stop.disabled=false;
- }catch(e){setStatus('Chưa tải được PDF. Vui lòng kiểm tra tệp tài liệu hoặc kết nối.');console.error(e)}
-}
-function speakCurrent(){if(chunkIndex>=chunks.length){setStatus('Đã đọc hết tài liệu.');bar.style.width='100%';return}
- const part=chunks[chunkIndex];utterance=new SpeechSynthesisUtterance(part.text);utterance.lang='vi-VN';utterance.rate=Number(rate.value);
- const voices=speechSynthesis.getVoices();const vi=voices.find(v=>/^vi(-|_)/i.test(v.lang));if(vi)utterance.voice=vi;
- utterance.onstart=()=>{setStatus('Đang đọc trang '+part.page+'…');pageInfo.textContent='Đang nghe trang '+part.page+' / '+chunks[chunks.length-1].page;bar.style.width=(chunkIndex/chunks.length*100)+'%'};
- utterance.onend=()=>{chunkIndex++;if(!paused)speakCurrent()};utterance.onerror=(e)=>{if(e.error!=='canceled')setStatus('Thiết bị gặp lỗi khi phát giọng đọc. Thầy/cô thử chọn giọng tiếng Việt trong cài đặt thiết bị.');};speechSynthesis.speak(utterance);
-}
-play.addEventListener('click',()=>{if(!chunks.length)return;if(speechSynthesis.paused){speechSynthesis.resume();paused=false;setStatus('Tiếp tục đọc…');return}if(speechSynthesis.speaking){return}paused=false;speakCurrent()});
-pause.addEventListener('click',()=>{if(speechSynthesis.speaking){speechSynthesis.pause();paused=true;setStatus('Đã tạm dừng. Nhấn “Nghe đọc” để tiếp tục.')}});
-stop.addEventListener('click',()=>{speechSynthesis.cancel();paused=true;chunkIndex=0;bar.style.width='0';setStatus('Đã dừng. Có thể nhấn “Nghe đọc” để nghe lại từ đầu.');pageInfo.textContent='Đã đặt lại về đầu tài liệu.'});
-rate.addEventListener('change',()=>{if(speechSynthesis.speaking){speechSynthesis.cancel();paused=false;speakCurrent()}});
-loadPdf();
+ (async()=>{
+   try{
+     const task=pdfjsLib.getDocument({url:file});
+     const pdf=await task.promise;let all=[];
+     for(let p=1;p<=pdf.numPages;p++){
+       status('Đang đọc dữ liệu PDF: trang '+p+'/'+pdf.numPages+'…');
+       const page=await pdf.getPage(p),content=await page.getTextContent();
+       const line=content.items.map(x=>x.str||'').join(' ').replace(/\s+/g,' ').trim();
+       if(line)all.push(line);
+     }
+     const full=all.join('\n\n');
+     if(!full.trim()){status('PDF đã mở nhưng không có lớp văn bản để đọc.');$('preview').textContent='Tài liệu này có thể là bản scan ảnh. Cần OCR trước khi nghe đọc.';return;}
+     $('preview').textContent=full;parts=splitText(full);loaded=true;$('start').disabled=false;
+     const voices=window.speechSynthesis.getVoices();
+     const vi=voices.some(v=>/^vi([-_]|$)/i.test(v.lang));
+     status('Đã tải '+pdf.numPages+' trang, sẵn sàng nghe đọc. '+(vi?'Đã tìm thấy giọng tiếng Việt.':'Thiết bị chưa báo có giọng tiếng Việt; trình duyệt sẽ dùng giọng mặc định nếu có.'));
+   }catch(e){
+     status('Không tải được PDF: '+e.message);
+     $('preview').textContent='Kiểm tra tên file PDF có đúng trong GitHub Repository và PDF có nằm cùng thư mục với listen.html không. Đường dẫn đang thử: '+file;
+   }
+ })();
+})();
 </script>
 </body></html>
