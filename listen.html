@@ -25,7 +25,7 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
 <header><strong>ĐẢNG BỘ TRƯỜNG THCS VÀ THPT VẠN TƯỜNG</strong><div>Hội nghị tổng kết công tác Đảng bộ năm 2026</div></header>
 <main><section class="panel">
 <h1 id="docTitle">Nghe đọc nội dung tài liệu</h1>
-<div class="sub">Hệ thống ưu tiên phần nội dung chính, bỏ vùng đầu trang và chân trang khi trích xuất PDF.</div>
+<div class="sub">Đang trích xuất nội dung PDF để đọc bằng giọng nói trên thiết bị.</div>
 <div class="controls">
 <button id="start" disabled>▶ NGHE ĐỌC</button>
 <button id="pause" class="secondary" disabled>Ⅱ TẠM DỪNG</button>
@@ -36,7 +36,7 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
 <select id="rate"><option value="0.8">Chậm</option><option value="0.95">Vừa phải</option><option value="1" selected>Bình thường</option><option value="1.15">Nhanh vừa</option></select></div>
 <div class="status" id="status">Đang tải nội dung PDF…</div><div class="progress"><div class="bar" id="bar"></div></div>
 <div class="textbox" id="preview">Đang trích xuất nội dung…</div>
-<div class="warning">Lưu ý: Nếu PDF là bản scan ảnh, cần OCR để chuyển ảnh thành văn bản. Việc bỏ đầu trang/chân trang dựa trên vị trí chữ trong PDF; thầy có thể kiểm tra phần xem trước trước khi nghe.</div>
+<div class="warning">Nếu bấm nghe mà không phát, hãy mở trang bằng Chrome trên Android. Trang sẽ báo lỗi nếu trình duyệt không khởi động được giọng đọc.</div>
 <a class="back" href="index.html">← VỀ DANH SÁCH TÀI LIỆU</a>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -52,64 +52,82 @@ const names={
 };
 const $=id=>document.getElementById(id);
 $('docTitle').textContent=names[file]||'Nghe đọc nội dung tài liệu';
-let parts=[],current=0,active=false,paused=false,loaded=false;
+let parts=[],current=0,active=false,paused=false,loaded=false,utterance=null;
+let voices=[];
 function status(s){$('status').textContent=s;}
-function cleanLine(s){
- return s.replace(/\s+/g,' ').replace(/[·•▪▫]{2,}/g,' ').trim();
+function refreshVoices(){voices=window.speechSynthesis?window.speechSynthesis.getVoices():[];}
+if('speechSynthesis' in window){
+ refreshVoices();
+ speechSynthesis.addEventListener?.('voiceschanged',refreshVoices);
 }
-function isBoilerplate(s){
- const t=s.toLocaleLowerCase('vi').replace(/\s+/g,' ').trim();
- if(!t)return true;
- const patterns=[
-  /^đảng cộng sản việt nam\b/,/^độc lập\s*[-–—]\s*tự do\s*[-–—]\s*hạnh phúc\b/,
-  /^cộng hòa xã hội chủ nghĩa việt nam\b/,/^đảng bộ xã\b/,/^đảng bộ trường\b/,
-  /^trường thcs và thpt\b/,/^hội nghị tổng kết công tác đảng bộ\b/,
-  /^tài liệu hội nghị\b/,/^triển khai nhiệm vụ trọng tâm năm\b/,
-  /^số\s*[:.]?\s*\d+\/?/,/^đông sơn,\s*ngày\b/,/^quảng ngãi,\s*ngày\b/,
-  /^trang\s+\d+\b/,/^\d+\s*\/\s*\d+$/
- ];
- return patterns.some(re=>re.test(t));
+function setControls(){
+ $('pause').disabled=!active||paused;
+ $('resume').disabled=!active||!paused;
+ $('stop').disabled=!active;
 }
-function groupPageItems(items,viewport){
- // Group PDF.js text fragments by their vertical baseline, then order left-to-right.
- const rows=[];
- for(const item of items){
-  if(!item.str||!item.str.trim())continue;
-  const tr=item.transform||[];
-  const x=tr[4]||0, y=tr[5]||0;
-  const size=Math.max(7,Math.abs(tr[3]||tr[0]||10));
-  const top=viewport.height-y;
-  // Ignore running header and footer bands. Main body remains.
-  if(top<viewport.height*0.075||top>viewport.height*0.91)continue;
-  let row=rows.find(r=>Math.abs(r.y-y)<Math.max(3,size*0.35));
-  if(!row){row={y,items:[]};rows.push(row);}
-  row.items.push({x,text:item.str});
- }
- rows.sort((a,b)=>b.y-a.y);
- return rows.map(r=>r.items.sort((a,b)=>a.x-b.x).map(o=>o.text).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);
-}
-function splitText(t){
- const sentences=t.replace(/\s+/g,' ').match(/[^.!?。！？]+[.!?。！？]?/g)||[t];
- const out=[];let buf='';
- for(const sentence of sentences){const s=sentence.trim();if(!s)continue;
-  if((buf+' '+s).length>230&&buf){out.push(buf);buf=s;}else{buf+=(buf?' ':'')+s;}
- }
- if(buf)out.push(buf);return out;
+function failSpeech(message){
+ active=false;paused=false;
+ try{speechSynthesis.cancel();}catch(e){}
+ setControls();status(message);
 }
 function next(){
  if(!active||paused)return;
- if(current>=parts.length){active=false;status('Đã đọc hết nội dung tài liệu.');$('bar').style.width='100%';$('pause').disabled=true;$('stop').disabled=true;return;}
- const u=new SpeechSynthesisUtterance(parts[current]);u.lang='vi-VN';u.rate=Number($('rate').value);
- const vi=speechSynthesis.getVoices().find(v=>/^vi([-_]|$)/i.test(v.lang));if(vi)u.voice=vi;
- u.onstart=()=>status('Đang đọc đoạn '+(current+1)+'/'+parts.length+(vi?' · '+vi.name:''));
- u.onend=()=>{current++;$('bar').style.width=(current/parts.length*100)+'%';if(active&&!paused)setTimeout(next,100);};
- u.onerror=e=>{active=false;status('Lỗi phát giọng đọc: '+(e.error||'không xác định'));$('pause').disabled=true;$('stop').disabled=true;};
- speechSynthesis.speak(u);
+ if(current>=parts.length){
+  active=false;paused=false;setControls();
+  status('Đã đọc hết nội dung tài liệu.');
+  $('bar').style.width='100%';return;
+ }
+ // Recreate utterance for every short chunk; Android Chrome is more reliable this way.
+ utterance=new SpeechSynthesisUtterance(parts[current]);
+ utterance.lang='vi-VN';
+ utterance.rate=Number($('rate').value);
+ const vi=voices.find(v=>/^vi([-_]|$)/i.test(v.lang));
+ if(vi)utterance.voice=vi;
+ utterance.onstart=()=>status('Đang đọc đoạn '+(current+1)+'/'+parts.length+(vi?' · '+vi.name:' · giọng '+utterance.lang));
+ utterance.onend=()=>{
+  current++;
+  $('bar').style.width=(current/parts.length*100)+'%';
+  if(active&&!paused) setTimeout(next,180);
+ };
+ utterance.onerror=e=>{
+  // Some Android engines emit "interrupted" during a deliberate cancel.
+  if(!active)return;
+  failSpeech('Điện thoại không phát được giọng đọc ('+(e.error||'lỗi không xác định')+'). Hãy thử mở bằng Chrome và kiểm tra dịch vụ chuyển văn bản thành giọng nói của Android.');
+ };
+ try{
+  // Android can leave the synthesis queue paused after previous page activity.
+  speechSynthesis.resume();
+  speechSynthesis.speak(utterance);
+  setTimeout(()=>{
+   if(active&&!paused&&current===0&&!speechSynthesis.speaking&&!speechSynthesis.pending){
+    status('Trình duyệt chưa khởi động được giọng đọc. Thử bấm DỪNG rồi NGHE ĐỌC lại, hoặc mở trang bằng Chrome.');
+   }
+  },1200);
+ }catch(e){failSpeech('Không khởi động được giọng đọc: '+e.message);}
 }
-$('start').onclick=()=>{speechSynthesis.cancel();current=0;active=true;paused=false;$('pause').disabled=false;$('resume').disabled=true;$('stop').disabled=false;next();};
-$('pause').onclick=()=>{paused=true;speechSynthesis.pause();$('resume').disabled=false;status('Đã tạm dừng.');};
-$('resume').onclick=()=>{paused=false;speechSynthesis.resume();$('resume').disabled=true;status('Đang tiếp tục đọc…');if(!speechSynthesis.speaking)setTimeout(next,100);};
-$('stop').onclick=()=>{active=false;paused=false;speechSynthesis.cancel();$('bar').style.width='0';$('pause').disabled=true;$('resume').disabled=true;$('stop').disabled=true;status('Đã dừng đọc.');};
+$('start').onclick=()=>{
+ if(!loaded||!parts.length){status('Nội dung chưa tải xong. Vui lòng chờ rồi thử lại.');return;}
+ try{speechSynthesis.cancel();}catch(e){}
+ current=0;active=true;paused=false;$('bar').style.width='0%';setControls();
+ status('Đang khởi động giọng đọc…');
+ // Keep speak() in the direct user-gesture flow (important on mobile browsers).
+ next();
+};
+$('pause').onclick=()=>{
+ if(!active)return;paused=true;
+ try{speechSynthesis.pause();}catch(e){}
+ setControls();status('Đã tạm dừng.');
+};
+$('resume').onclick=()=>{
+ if(!active)return;paused=false;
+ try{speechSynthesis.resume();}catch(e){}
+ setControls();status('Đang tiếp tục đọc…');
+ if(!speechSynthesis.speaking&&!speechSynthesis.pending)setTimeout(next,180);
+};
+$('stop').onclick=()=>{
+ active=false;paused=false;try{speechSynthesis.cancel();}catch(e){}
+ setControls();$('bar').style.width='0%';status('Đã dừng đọc.');
+};
 window.addEventListener('pagehide',()=>speechSynthesis.cancel());
 if(!file){status('Thiếu tên file PDF.');$('preview').textContent='Không xác định được tài liệu.';return;}
 if(!window.pdfjsLib){status('Không tải được thư viện PDF.js. Kiểm tra kết nối Internet.');$('preview').textContent='Không thể tải bộ đọc PDF.';return;}
