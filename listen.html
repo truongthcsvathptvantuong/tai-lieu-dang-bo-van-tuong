@@ -123,9 +123,10 @@ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/p
    let lines=groupPageItems(content.items,viewport).map(cleanLine).filter(s=>!isBoilerplate(s));
    // The first page often contains a document heading/letterhead; skip a few remaining title-like lines.
    if(p===1){
-    // Keep the document's own title and its section headings; remove only
-    // repeated agency/letterhead lines. The title is useful context for listeners.
-    lines=lines.filter(s=>!/^đảng bộ xã\b|^đảng bộ trường\b|^trường thcs và thpt\b|^cộng hòa xã hội chủ nghĩa việt nam\b|^độc lập\s*[-–—]\s*tự do\s*[-–—]\s*hạnh phúc\b/i.test(s.toLocaleLowerCase('vi')));
+    // Bỏ toàn bộ phần tiêu đề cơ quan ở đầu trang; bắt đầu từ tiêu đề văn bản.
+    const headingIndex=lines.findIndex(s=>/^(dự thảo\s+)?(kế hoạch|báo cáo|tham luận)\b/i.test(s.trim()));
+    if(headingIndex>=0) lines=lines.slice(headingIndex);
+    else lines=lines.filter(s=>!/^đảng bộ xã\b|^đảng bộ trường\b|^trường thcs và thpt\b|^cộng hòa xã hội chủ nghĩa việt nam\b|^độc lập\s*[-–—]\s*tự do\s*[-–—]\s*hạnh phúc\b|^\*+$|^đảng cộng sản việt nam\b/i.test(s.toLocaleLowerCase('vi')));
    }
    all.push(...lines);
   }
