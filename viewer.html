@@ -52,9 +52,21 @@ canvas{display:block;width:100%;height:auto;margin:0 auto 8px;background:#fff;bo
   const pages=document.getElementById('pages'),prev=document.getElementById('prev');
   const next=document.getElementById('next'),pageInfo=document.getElementById('pageInfo');
   if(!file){status.textContent='';error.classList.remove('hidden');error.textContent='Thiếu đường dẫn tài liệu. Vui lòng mở từ danh sách tài liệu.';return;}
-  // Ghi nhận một lượt xem khi mở tài liệu hợp lệ.
+  // Ghi nhận lượt xem qua JSONP; cách này tương thích với chuyển hướng của Apps Script.
   const statsEndpoint='https://script.google.com/macros/s/AKfycbyOAHav3hzuGpj7BX0glZg2jGymVmxeRce-LoGsOARowDoTMLgULxCAnmzPj5EOrIvy/exec';
-  if(file){const beacon=new Image();beacon.src=statsEndpoint+'?action=track&type=view&doc='+encodeURIComponent(file)+'&t='+Date.now();}
+  let viewCounted=false;
+  function recordEvent(type){
+    const callbackName='trackViewCallback';
+    window[callbackName]=function(result){
+      if(result && result.ok) status.textContent='Đã tải xong tài liệu. Lượt xem đã được ghi nhận.';
+      try{delete window[callbackName];}catch(e){}
+    };
+    const tag=document.createElement('script');
+    tag.async=true;
+    tag.src=statsEndpoint+'?action=track&type='+encodeURIComponent(type)+'&doc='+encodeURIComponent(file)+'&callback='+callbackName+'&ts='+Date.now();
+    tag.onerror=function(){status.textContent='Đã mở tài liệu; chưa xác nhận được lượt thống kê.';};
+    document.head.appendChild(tag);
+  }
   if(!window.pdfjsLib){status.textContent='';error.classList.remove('hidden');error.textContent='Không tải được thư viện đọc PDF. Hãy kiểm tra kết nối Internet.';return;}
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   let pdf=null,current=1,rendering=false,pending=null;
@@ -98,6 +110,7 @@ canvas{display:block;width:100%;height:auto;margin:0 auto 8px;background:#fff;bo
       if(p===1){current=1;update();}
     }
     status.textContent=`Đã tải xong ${pdf.numPages} trang.`;
+    if(!viewCounted){viewCounted=true;recordEvent('view');}
   }catch(e){status.textContent='';error.classList.remove('hidden');error.textContent='Không tải được PDF: '+e.message;}
   prev.onclick=()=>{if(current>1){current--;update();const c=pages.querySelector(`canvas[data-page="${current}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}};
   next.onclick=()=>{if(pdf&&current<pdf.numPages){current++;update();const c=pages.querySelector(`canvas[data-page="${current}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}};
