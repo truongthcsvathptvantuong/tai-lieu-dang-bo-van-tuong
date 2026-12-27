@@ -110,8 +110,26 @@ footer{text-align:center;color:#81747a;font-size:12px;padding:18px 12px 28px}
 (function(){
   const endpoint='https://script.google.com/macros/s/AKfycbyOAHav3hzuGpj7BX0glZg2jGymVmxeRce-LoGsOARowDoTMLgULxCAnmzPj5EOrIvy/exec';
   const cards=[...document.querySelectorAll('.stats[data-doc]')];
-  window.statsCallback=function(data){cards.forEach(card=>{const row=data[card.dataset.doc];if(!row)return;card.querySelector('.views').textContent=Number(row.views||0).toLocaleString('vi-VN');card.querySelector('.listens').textContent=Number(row.listens||0).toLocaleString('vi-VN');});};
-  const tag=document.createElement('script');tag.src=endpoint+'?action=stats&callback=statsCallback&_='+Date.now();tag.onerror=()=>cards.forEach(card=>{card.querySelector('.views').textContent='—';card.querySelector('.listens').textContent='—';});document.head.appendChild(tag);
+  cards.forEach(card=>{
+    card.querySelector('.views').textContent='…';
+    card.querySelector('.listens').textContent='…';
+  });
+  window.statsCallback=function(data){
+    cards.forEach(card=>{
+      const row=data && data[card.dataset.doc];
+      if(!row) return;
+      card.querySelector('.views').textContent=Number(row.views||0).toLocaleString('vi-VN');
+      card.querySelector('.listens').textContent=Number(row.listens||0).toLocaleString('vi-VN');
+    });
+  };
+  const tag=document.createElement('script');
+  tag.async=true;
+  tag.src=endpoint+'?action=stats&callback=statsCallback&ts='+Date.now();
+  tag.onerror=()=>cards.forEach(card=>{
+    card.querySelector('.views').textContent='Không tải';
+    card.querySelector('.listens').textContent='Không tải';
+  });
+  document.head.appendChild(tag);
 })();
 </script>
 </body>
