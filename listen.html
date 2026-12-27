@@ -205,8 +205,15 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
     $("audioStatus").textContent = "Đang phát: " + doc.title;
     if (!listenCounted) {
       listenCounted = true;
-      const beacon = new Image();
-      beacon.src = 'https://script.google.com/macros/s/AKfycbyOAHav3hzuGpj7BX0glZg2jGymVmxeRce-LoGsOARowDoTMLgULxCAnmzPj5EOrIvy/exec' + "?action=track&type=listen&doc=" + encodeURIComponent(requested) + "&t=" + Date.now();
+      window.listenTrackCallback = function(result){
+        if(result && result.ok) $("audioStatus").textContent = "Đang phát: " + doc.title + " · Đã ghi nhận lượt nghe.";
+        try{delete window.listenTrackCallback;}catch(e){}
+      };
+      const trackScript = document.createElement("script");
+      trackScript.async = true;
+      trackScript.src = 'https://script.google.com/macros/s/AKfycbyOAHav3hzuGpj7BX0glZg2jGymVmxeRce-LoGsOARowDoTMLgULxCAnmzPj5EOrIvy/exec' + "?action=track&type=listen&doc=" + encodeURIComponent(requested) + "&callback=listenTrackCallback&ts=" + Date.now();
+      trackScript.onerror = function(){ $("audioStatus").textContent = "Đang phát: " + doc.title + " · Chưa xác nhận được lượt nghe."; };
+      document.head.appendChild(trackScript);
     }
   });
   $("player").addEventListener("pause", function(){
