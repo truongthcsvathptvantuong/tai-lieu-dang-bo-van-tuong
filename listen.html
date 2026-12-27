@@ -200,8 +200,14 @@ select{padding:9px;border:1px solid #d9cdbb;border-radius:7px;background:white}
   $("player").addEventListener("canplay", function(){
     $("audioStatus").textContent = "Âm thanh đã sẵn sàng.";
   });
+  let listenCounted = false;
   $("player").addEventListener("play", function(){
     $("audioStatus").textContent = "Đang phát: " + doc.title;
+    if (!listenCounted) {
+      listenCounted = true;
+      const beacon = new Image();
+      beacon.src = 'https://script.google.com/macros/s/AKfycbyOAHav3hzuGpj7BX0glZg2jGymVmxeRce-LoGsOARowDoTMLgULxCAnmzPj5EOrIvy/exec' + "?action=track&type=listen&doc=" + encodeURIComponent(requested) + "&t=" + Date.now();
+    }
   });
   $("player").addEventListener("pause", function(){
     if (!this.ended) $("audioStatus").textContent = "Đã tạm dừng.";
