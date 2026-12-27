@@ -52,6 +52,9 @@ canvas{display:block;width:100%;height:auto;margin:0 auto 8px;background:#fff;bo
   const pages=document.getElementById('pages'),prev=document.getElementById('prev');
   const next=document.getElementById('next'),pageInfo=document.getElementById('pageInfo');
   if(!file){status.textContent='';error.classList.remove('hidden');error.textContent='Thiếu đường dẫn tài liệu. Vui lòng mở từ danh sách tài liệu.';return;}
+  // Ghi nhận một lượt xem khi mở tài liệu hợp lệ.
+  const statsEndpoint='https://script.google.com/macros/s/AKfycbyOAHav3hzuGpj7BX0glZg2jGymVmxeRce-LoGsOARowDoTMLgULxCAnmzPj5EOrIvy/exec';
+  if(file){const beacon=new Image();beacon.src=statsEndpoint+'?action=track&type=view&doc='+encodeURIComponent(file)+'&t='+Date.now();}
   if(!window.pdfjsLib){status.textContent='';error.classList.remove('hidden');error.textContent='Không tải được thư viện đọc PDF. Hãy kiểm tra kết nối Internet.';return;}
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   let pdf=null,current=1,rendering=false,pending=null;
