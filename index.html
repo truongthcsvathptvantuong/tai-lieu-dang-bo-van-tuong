@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f7f4ee}
 .hero{background:#c90000;border-bottom:4px solid #e8bd4f}
-.hero img{display:block;width:100%;height:auto;max-height:440px;object-fit:cover}
+.hero img{display:block;width:100%;max-width:100%;height:auto;max-height:none;object-fit:contain}
 .wrap{max-width:960px;margin:25px auto;padding:0 15px 35px}
 .intro{text-align:center;margin-bottom:20px}
 .intro h1{font-size:22px;color:#a90000;margin:0 0 7px}
@@ -28,7 +28,7 @@ h3{font-size:16px;line-height:1.45;margin:0 0 6px;color:#3a2026}
 .action:hover{filter:brightness(.95)}
 .note{margin:19px 0 0;background:#fff8e8;border-left:4px solid #d8b45a;padding:12px 14px;border-radius:6px;font-size:13px;line-height:1.55;color:#5d4b30}
 footer{text-align:center;color:#81747a;font-size:12px;padding:18px 12px 28px}
-@media(max-width:650px){.list{grid-template-columns:1fr}.item{padding:15px}.wrap{margin-top:21px}.hero img{max-height:none}}
+@media(max-width:650px){.list{grid-template-columns:1fr}.item{padding:15px}.wrap{margin-top:21px}.hero img{width:100%;height:auto;max-height:none;object-fit:contain}}
 </style>
 </head>
 <body>
